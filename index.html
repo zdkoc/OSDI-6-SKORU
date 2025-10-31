@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OSDI-6 Testi (Türkçe)</title>
+<style>
+body{font-family:Arial,Helvetica,sans-serif;background:#f5f7fa;margin:40px;color:#222}
+.container{max-width:720px;margin:auto;background:#fff;padding:25px;border-radius:10px;box-shadow:0 0 12px rgba(0,0,0,0.1)}
+h1{text-align:center;color:#004080;margin-bottom:20px}
+.section{margin-bottom:22px;background:#f3f6ff;border-radius:8px;padding:15px}
+.section h2{font-size:16px;color:#003366;margin-top:0}
+label{display:block;margin-top:10px;font-size:14px}
+select,input[type=text]{width:100%;padding:6px;margin-top:4px;border-radius:5px;border:1px solid #ccc}
+button{background:#0078D7;color:#fff;border:none;padding:10px 16px;border-radius:6px;cursor:pointer;margin-top:15px}
+button:hover{background:#005fa3}
+.result{margin-top:20px;padding:12px;background:#eef6ff;color:#003366;border-radius:6px;font-weight:bold}
+footer{margin-top:25px;text-align:center;font-size:12px;color:#777}
+</style>
+</head>
+<body>
+<div class="container">
+<h1>OSDI-6 Testi (Türkçe)</h1>
+
+<!-- Hasta Adı -->
+<div class="section">
+  <label><b>Hasta Adı veya ID:</b>
+    <input type="text" id="patientName" placeholder="Hasta adını veya ID'yi giriniz">
+  </label>
+</div>
+
+<!-- 1. Grup -->
+<div class="section">
+  <h2>1️⃣ Son bir ay içinde tipik bir günde aşağıdaki durumlardan herhangi birini yaşadınız mı?</h2>
+  <label>Işık hassasiyeti:
+    <select id="q1">
+      <option value="">Seçiniz</option>
+      <option value="0">0 – Hiçbir zaman</option>
+      <option value="1">1 – Nadiren</option>
+      <option value="2">2 – Bazen</option>
+      <option value="3">3 – Sık sık</option>
+      <option value="4">4 – Her zaman</option>
+    </select>
+  </label>
+  <label>Bulanık görme:
+    <select id="q2">
+      <option value="">Seçiniz</option>
+      <option value="0">0 – Hiçbir zaman</option>
+      <option value="1">1 – Nadiren</option>
+      <option value="2">2 – Bazen</option>
+      <option value="3">3 – Sık sık</option>
+      <option value="4">4 – Her zaman</option>
+    </select>
+  </label>
+</div>
+
+<!-- 2. Grup -->
+<div class="section">
+  <h2>2️⃣ Son bir ay içinde tipik bir günde, gözlerinizdeki sorunlar aşağıdakileri yapmanızı kısıtladı mı?</h2>
+  <label>Gece araba kullanmak (ya da arabada yolculuk etmek):
+    <select id="q3">
+      <option value="">Seçiniz</option>
+      <option value="0">0 – Hiçbir zaman</option>
+      <option value="1">1 – Nadiren</option>
+      <option value="2">2 – Bazen</option>
+      <option value="3">3 – Sık sık</option>
+      <option value="4">4 – Her zaman</option>
+    </select>
+  </label>
+  <label>Televizyon izlemek veya benzer bir etkinlik yapmak:
+    <select id="q4">
+      <option value="">Seçiniz</option>
+      <option value="0">0 – Hiçbir zaman</option>
+      <option value="1">1 – Nadiren</option>
+      <option value="2">2 – Bazen</option>
+      <option value="3">3 – Sık sık</option>
+      <option value="4">4 – Her zaman</option>
+    </select>
+  </label>
+</div>
+
+<!-- 3. Grup -->
+<div class="section">
+  <h2>3️⃣ Son bir ay içinde tipik bir günde, gözleriniz aşağıdaki koşullarda rahatsız hissettirdi mi?</h2>
+  <label>Rüzgarlı hava koşullarında:
+    <select id="q5">
+      <option value="">Seçiniz</option>
+      <option value="0">0 – Hiçbir zaman</option>
+      <option value="1">1 – Nadiren</option>
+      <option value="2">2 – Bazen</option>
+      <option value="3">3 – Sık sık</option>
+      <option value="4">4 – Her zaman</option>
+    </select>
+  </label>
+  <label>Düşük nem oranına sahip ortamlarda:
+    <select id="q6">
+      <option value="">Seçiniz</option>
+      <option value="0">0 – Hiçbir zaman</option>
+      <option value="1">1 – Nadiren</option>
+      <option value="2">2 – Bazen</option>
+      <option value="3">3 – Sık sık</option>
+      <option value="4">4 – Her zaman</option>
+    </select>
+  </label>
+</div>
+
+<button onclick="calculateScore()">Skoru Hesapla</button>
+<div id="result" class="result" style="display:none"></div>
+
+<footer>
+Bu form anonim OSDI-6 yanıtlarını toplar ve verileri yalnızca bu hesaba ait Google Sheets dosyasına kaydeder.
+</footer>
+</div>
+
+<script>
+const WEBHOOK_URL = "https://script.google.com/macros/s/AKfycbwimiwlvqiozHst-yQ_aV8VcUjuK6aVIaTkgKGKDpSFEWCYrgaZoXVIKrcoVEu3AYrsFw/exec";
+const SECRET_TOKEN = "OSDI_secure_2025_xyz"; // Apps Script'tekiyle aynı olmalı
+
+function calculateScore(){
+  const name=document.getElementById("patientName").value.trim();
+  if(!name){alert("Lütfen hasta adını giriniz.");return;}
+  const vals=[];
+  for(let i=1;i<=6;i++){
+    const v=document.getElementById("q"+i).value;
+    if(v===""){alert("Lütfen tüm soruları doldurunuz.");return;}
+    vals.push(Number(v));
+  }
+  const total=vals.reduce((a,b)=>a+b,0);
+  const diagnosis=total>=4?"Kuru Göz":"Normal";
+  document.getElementById("result").style.display="block";
+  document.getElementById("result").innerText=`Toplam Skor: ${total} → ${diagnosis}`;
+  sendToSheet(name,vals,total,diagnosis);
+}
+
+function sendToSheet(name,vals,total,diagnosis){
+  const payload={
+    token:SECRET_TOKEN,
+    hasta:name,
+    q1:vals[0],q2:vals[1],q3:vals[2],
+    q4:vals[3],q5:vals[4],q6:vals[5],
+    total:total,diagnosis:diagnosis
+  };
+
+  fetch(WEBHOOK_URL,{
+    method:"POST",
+    mode:"no-cors",
+    headers:{"Content-Type":"application/json"},
+    body:JSON.stringify(payload)
+  })
+  .then(()=>console.log("Veri gönderildi:",payload))
+  .catch(err=>console.error("Veri gönderilemedi:",err));
+}
+</script>
+</body>
+</html>
+
